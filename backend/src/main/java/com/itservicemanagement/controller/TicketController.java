@@ -22,18 +22,18 @@ public class TicketController {
 
     private final TicketService ticketService;
 
-    public TicketController(
-            TicketService ticketService) {
-
+    public TicketController(TicketService ticketService) {
         this.ticketService = ticketService;
     }
 
-    /* =========================================================
-       CREATE
-       EMPLOYEE / SUPPORT_AGENT / ADMIN
-       ========================================================= */
+    // =========================================================
+    // CREATE TICKET
+    //
+    // EMPLOYEE ONLY
+    // =========================================================
 
     @PostMapping
+    @PreAuthorize("hasRole('EMPLOYEE')")
     public ResponseEntity<TicketResponse> createTicket(
             @Valid @RequestBody TicketRequest request,
             Authentication authentication) {
@@ -48,11 +48,18 @@ public class TicketController {
                 );
     }
 
-    /* =========================================================
-       GET ALL
-       ========================================================= */
+    // =========================================================
+    // GET TICKETS
+    //
+    // Employee      -> own tickets
+    // Support Agent -> assigned tickets
+    // Admin         -> all tickets
+    //
+    // The actual filtering is done in TicketService.
+    // =========================================================
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'SUPPORT_AGENT', 'ADMIN')")
     public ResponseEntity<List<TicketResponse>> getTickets(
             Authentication authentication) {
 
@@ -63,11 +70,16 @@ public class TicketController {
         );
     }
 
-    /* =========================================================
-       GET ONE
-       ========================================================= */
+    // =========================================================
+    // GET SINGLE TICKET
+    //
+    // Employee      -> own ticket
+    // Support Agent -> assigned ticket
+    // Admin         -> any ticket
+    // =========================================================
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'SUPPORT_AGENT', 'ADMIN')")
     public ResponseEntity<TicketResponse> getTicket(
             @PathVariable Long id,
             Authentication authentication) {
@@ -80,54 +92,77 @@ public class TicketController {
         );
     }
 
-    /* =========================================================
-       UPDATE
-       SUPPORT_AGENT / ADMIN
-       ========================================================= */
+    // =========================================================
+    // UPDATE TICKET DETAILS
+    //
+    // Employee -> own ticket
+    // Admin    -> any ticket
+    //
+    // Support Agent does NOT edit ticket details.
+    //
+    // Employee can edit:
+    //   title
+    //   description
+    //   priority
+    //
+    // Admin can edit:
+    //   title
+    //   description
+    //   priority
+    // =========================================================
 
     @PutMapping("/{id}")
-    @PreAuthorize(
-            "hasAnyRole('SUPPORT_AGENT', 'ADMIN')"
-    )
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'ADMIN')")
     public ResponseEntity<TicketResponse> updateTicket(
             @PathVariable Long id,
-            @Valid @RequestBody TicketRequest request) {
+            @Valid @RequestBody TicketRequest request,
+            Authentication authentication) {
 
         return ResponseEntity.ok(
                 ticketService.updateTicket(
                         id,
-                        request
+                        request,
+                        authentication.getName()
                 )
         );
     }
 
-    /* =========================================================
-       STATUS
-       SUPPORT_AGENT / ADMIN
-       ========================================================= */
+    // =========================================================
+    // UPDATE STATUS
+    //
+    // Support Agent -> assigned ticket
+    // Admin         -> any ticket
+    //
+    // Employee cannot change status.
+    // =========================================================
 
     @PutMapping("/{id}/status")
-    @PreAuthorize(
-            "hasAnyRole('SUPPORT_AGENT', 'ADMIN')"
-    )
+    @PreAuthorize("hasAnyRole('SUPPORT_AGENT', 'ADMIN')")
     public ResponseEntity<TicketResponse> updateStatus(
             @PathVariable Long id,
-            @RequestParam TicketStatus status) {
+            @RequestParam TicketStatus status,
+            Authentication authentication) {
 
         return ResponseEntity.ok(
                 ticketService.updateStatus(
                         id,
-                        status
+                        status,
+                        authentication.getName()
                 )
         );
     }
 
-    /* =========================================================
-       EMPLOYEE CLOSE
-       ========================================================= */
+    // =========================================================
+    // CLOSE TICKET
+    //
+    // Support Agent -> assigned ticket
+    // Admin         -> any ticket
+    //
+    // Ticket must already be RESOLVED.
+    // =========================================================
 
     @PutMapping("/{id}/close")
-    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('SUPPORT_AGENT', 'ADMIN')")
     public ResponseEntity<TicketResponse> closeTicket(
             @PathVariable Long id,
             Authentication authentication) {
@@ -140,36 +175,39 @@ public class TicketController {
         );
     }
 
-    /* =========================================================
-       PRIORITY
-       SUPPORT_AGENT / ADMIN
-       ========================================================= */
+    // =========================================================
+    // UPDATE PRIORITY
+    //
+    // Employee -> own ticket
+    // Admin    -> any ticket
+    //
+    // Support Agent cannot change priority.
+    // =========================================================
 
     @PutMapping("/{id}/priority")
-    @PreAuthorize(
-            "hasAnyRole('SUPPORT_AGENT', 'ADMIN')"
-    )
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'ADMIN')")
     public ResponseEntity<TicketResponse> updatePriority(
             @PathVariable Long id,
-            @RequestParam TicketPriority priority) {
+            @RequestParam TicketPriority priority,
+            Authentication authentication) {
 
         return ResponseEntity.ok(
                 ticketService.updatePriority(
                         id,
-                        priority
+                        priority,
+                        authentication.getName()
                 )
         );
     }
 
-    /* =========================================================
-       ASSIGN
-       SUPPORT_AGENT / ADMIN
-       ========================================================= */
+    // =========================================================
+    // ASSIGN TICKET
+    //
+    // ADMIN ONLY
+    // =========================================================
 
     @PutMapping("/{id}/assign")
-    @PreAuthorize(
-            "hasAnyRole('SUPPORT_AGENT', 'ADMIN')"
-    )
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<TicketResponse> assignTicket(
             @PathVariable Long id,
             @RequestParam Long userId) {
@@ -182,10 +220,11 @@ public class TicketController {
         );
     }
 
-    /* =========================================================
-       DELETE
-       ADMIN ONLY
-       ========================================================= */
+    // =========================================================
+    // DELETE TICKET
+    //
+    // ADMIN ONLY
+    // =========================================================
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
@@ -197,11 +236,16 @@ public class TicketController {
         return ResponseEntity.noContent().build();
     }
 
-    /* =========================================================
-       ADD COMMENT
-       ========================================================= */
+    // =========================================================
+    // ADD COMMENT
+    //
+    // Employee      -> own ticket
+    // Support Agent -> assigned ticket
+    // Admin         -> any ticket
+    // =========================================================
 
     @PostMapping("/{id}/comments")
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'SUPPORT_AGENT', 'ADMIN')")
     public ResponseEntity<CommentResponse> addComment(
             @PathVariable Long id,
             @Valid @RequestBody CommentRequest request,
@@ -218,11 +262,16 @@ public class TicketController {
                 );
     }
 
-    /* =========================================================
-       GET COMMENTS
-       ========================================================= */
+    // =========================================================
+    // GET COMMENTS
+    //
+    // Employee      -> own ticket
+    // Support Agent -> assigned ticket
+    // Admin         -> any ticket
+    // =========================================================
 
     @GetMapping("/{id}/comments")
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'SUPPORT_AGENT', 'ADMIN')")
     public ResponseEntity<List<CommentResponse>> getComments(
             @PathVariable Long id,
             Authentication authentication) {

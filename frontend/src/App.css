@@ -182,3 +182,1060 @@
     border-right-color: var(--border);
   }
 }
+/* =========================================================
+   PROFESSIONAL PROFILE PAGE UPGRADE
+   ========================================================= */
+
+.profile-page {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* =========================================================
+   PAGE HEADER
+   ========================================================= */
+
+.profile-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.profile-page-header h1 {
+  margin: 0 0 7px;
+  color: #172033;
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.profile-page-header p {
+  margin: 0;
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   MAIN LAYOUT
+   ========================================================= */
+
+.profile-layout {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.75fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.profile-side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* =========================================================
+   PROFILE CARDS
+   ========================================================= */
+
+.profile-card {
+  background: #ffffff;
+  border: 1px solid #e5eaf0;
+  border-radius: 16px;
+  box-shadow: 0 5px 18px rgba(15, 39, 66, 0.045);
+  box-sizing: border-box;
+}
+
+.profile-main-card {
+  overflow: hidden;
+}
+
+/* =========================================================
+   PROFILE COVER
+   ========================================================= */
+
+.profile-cover {
+  height: 112px;
+  background:
+    linear-gradient(
+      135deg,
+      #0f766e 0%,
+      #159a91 48%,
+      #2563eb 100%
+    );
+  position: relative;
+}
+
+.profile-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background:
+    radial-gradient(
+      circle at 80% 20%,
+      rgba(255,255,255,0.16),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 20% 80%,
+      rgba(255,255,255,0.10),
+      transparent 35%
+    );
+}
+
+/* =========================================================
+   PROFILE HEADER CONTENT
+   ========================================================= */
+
+.profile-main-content {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+
+  padding: 0 30px;
+  margin-top: -48px;
+
+  position: relative;
+  z-index: 2;
+}
+
+.profile-avatar {
+  width: 88px;
+  height: 88px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 5px solid #ffffff;
+  border-radius: 50%;
+
+  background: #e8f8f6;
+  color: #0f766e;
+
+  font-size: 31px;
+  font-weight: 800;
+
+  box-shadow: 0 5px 18px rgba(15, 39, 66, 0.12);
+}
+
+.profile-identity {
+  padding-bottom: 7px;
+  min-width: 0;
+}
+
+.profile-identity h2 {
+  margin: 0 0 5px;
+
+  color: #172033;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.profile-identity p {
+  margin: 0 0 9px;
+
+  color: #667085;
+  font-size: 12px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-role-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 5px 10px;
+
+  border-radius: 20px;
+
+  background: #e8f8f6;
+  color: #0f766e;
+
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+}
+
+/* =========================================================
+   DIVIDER
+   ========================================================= */
+
+.profile-divider {
+  height: 1px;
+  margin: 24px 30px 0;
+  background: #edf0f4;
+}
+
+/* =========================================================
+   PROFILE INFORMATION
+   ========================================================= */
+
+.profile-information {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  padding: 7px 30px 25px;
+}
+
+.profile-info-item {
+  min-width: 0;
+
+  padding: 20px 18px;
+
+  border-bottom: 1px solid #edf0f4;
+}
+
+.profile-info-item:nth-child(odd) {
+  padding-left: 0;
+  border-right: 1px solid #edf0f4;
+}
+
+.profile-info-item:nth-child(even) {
+  padding-right: 0;
+  padding-left: 24px;
+}
+
+.profile-info-item:nth-last-child(-n + 2) {
+  border-bottom: none;
+}
+
+.profile-info-label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #98a2b3;
+
+  font-size: 10px;
+  font-weight: 750;
+
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.profile-info-item strong {
+  display: block;
+
+  color: #344054;
+
+  font-size: 13px;
+  font-weight: 650;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================================
+   EDIT FORM
+   ========================================================= */
+
+.profile-edit-form {
+  padding: 28px 30px 30px;
+}
+
+.profile-edit-form .ticket-form-group {
+  margin-bottom: 21px;
+}
+
+.profile-edit-form small {
+  display: block;
+
+  margin-top: 7px;
+
+  color: #98a2b3;
+
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.profile-edit-form input,
+.profile-edit-form select {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.profile-edit-form input:focus,
+.profile-edit-form select:focus {
+  border-color: #159a91;
+  box-shadow: 0 0 0 3px rgba(21, 154, 145, 0.10);
+}
+
+/* Disabled fields */
+
+.profile-edit-form input:disabled {
+  background: #f8fafc;
+  color: #667085;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+.profile-page .primary-button,
+.profile-edit-form .primary-button {
+  border-radius: 9px;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.profile-page .primary-button:hover,
+.profile-edit-form .primary-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(37, 99, 235, 0.16);
+}
+
+.profile-page .secondary-button {
+  border-radius: 9px;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* =========================================================
+   SIDE CARDS
+   ========================================================= */
+
+.profile-security-card,
+.profile-help-card {
+  padding: 24px;
+}
+
+.profile-card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.profile-card-icon {
+  width: 40px;
+  height: 40px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 11px;
+
+  background: #e8f8f6;
+  color: #0f766e;
+
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.profile-card-heading h3 {
+  margin: 1px 0 4px;
+
+  color: #1d2939;
+
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.profile-card-heading p {
+  margin: 0;
+
+  color: #98a2b3;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   ACCOUNT STATUS
+   ========================================================= */
+
+.profile-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-top: 20px;
+  padding: 10px 12px;
+
+  border: 1px solid #d1fae5;
+  border-radius: 9px;
+
+  background: #f0fdf4;
+
+  color: #15803d;
+
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.profile-status-dot {
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: #22c55e;
+
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
+}
+
+/* =========================================================
+   SECURITY CARD
+   ========================================================= */
+
+.profile-side-column > .profile-card:not(.profile-security-card):not(.profile-help-card) {
+  padding: 24px;
+}
+
+.profile-side-column > .profile-card .profile-information {
+  display: block;
+
+  padding: 8px 0 0;
+}
+
+.profile-side-column > .profile-card .profile-info-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 13px 0;
+
+  border-right: none;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.profile-side-column > .profile-card .profile-info-item:last-child {
+  border-bottom: none;
+}
+
+.profile-side-column > .profile-card .profile-info-item:nth-child(even),
+.profile-side-column > .profile-card .profile-info-item:nth-child(odd) {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.profile-side-column > .profile-card .profile-info-label {
+  margin: 0;
+}
+
+.profile-side-column > .profile-card .profile-info-item strong {
+  color: #15803d;
+  font-size: 11px;
+  text-align: right;
+}
+
+/* =========================================================
+   HELP CARD
+   ========================================================= */
+
+.profile-ticket-button {
+  width: 100%;
+
+  margin-top: 20px;
+  padding: 11px 15px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: #2563eb;
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+.profile-ticket-button:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(37, 99, 235, 0.16);
+}
+
+/* =========================================================
+   MODALS
+   ========================================================= */
+
+.profile-page > div[style*="position: fixed"] {
+  backdrop-filter: blur(4px);
+}
+
+.profile-page > div[style*="position: fixed"] > .profile-card {
+  border: 1px solid #e5eaf0;
+  box-shadow: 0 22px 60px rgba(15, 39, 66, 0.18);
+  animation: profile-modal-in 0.18s ease-out;
+}
+
+@keyframes profile-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================================
+   SUCCESS / ERROR
+   ========================================================= */
+
+.profile-page .ticket-action-message {
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 950px) {
+
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-side-column {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile-help-card {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 700px) {
+
+  .profile-page {
+    padding: 20px;
+  }
+
+  .profile-page-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .profile-page-header .primary-button {
+    width: fit-content;
+  }
+
+  .profile-side-column {
+    display: flex;
+  }
+
+  .profile-help-card {
+    grid-column: auto;
+  }
+
+  .profile-main-content {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 0 22px;
+  }
+
+  .profile-identity {
+    padding-bottom: 0;
+  }
+
+  .profile-divider {
+    margin-left: 22px;
+    margin-right: 22px;
+  }
+
+  .profile-information {
+    grid-template-columns: 1fr;
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .profile-info-item,
+  .profile-info-item:nth-child(even),
+  .profile-info-item:nth-child(odd) {
+    padding: 16px 0;
+    border-right: none;
+    border-bottom: 1px solid #edf0f4;
+  }
+
+  .profile-info-item:last-child {
+    border-bottom: none;
+  }
+
+  .profile-edit-form {
+    padding: 24px 22px;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .profile-page {
+    padding: 15px;
+  }
+
+  .profile-page-header h1 {
+    font-size: 23px;
+  }
+
+  .profile-cover {
+    height: 95px;
+  }
+
+  .profile-avatar {
+    width: 76px;
+    height: 76px;
+    font-size: 27px;
+  }
+
+  .profile-identity h2 {
+    font-size: 18px;
+  }
+
+  .profile-main-content {
+    margin-top: -40px;
+  }
+
+  .profile-edit-form .ticket-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .profile-edit-form .ticket-form-actions button {
+    width: 100%;
+  }
+}
+/* =========================================================
+   APPLICATION CONTENT SPACING
+   ========================================================= */
+
+.app-main {
+  padding: 48px 34px 40px;
+  box-sizing: border-box;
+}
+
+.profile-page {
+  padding-top: 0 !important;
+  min-height: 100%;
+}
+
+.profile-page-header {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+/* =========================================================
+   PROFILE MODAL - VIEWPORT FIX
+   ========================================================= */
+
+.profile-page > div[style*="position: fixed"] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  padding: 24px !important;
+  box-sizing: border-box !important;
+
+  overflow-y: auto !important;
+  z-index: 9999 !important;
+}
+
+.profile-page > div[style*="position: fixed"] > .profile-card {
+  width: min(100%, 560px) !important;
+  max-height: calc(100vh - 48px) !important;
+  overflow-y: auto !important;
+}
+/* =========================================================
+   FINAL PROFILE TOP SPACING FIX
+   Prevent page heading/content from being hidden
+   ========================================================= */
+
+.app-main {
+  padding-top: 82px !important;
+  padding-left: 34px;
+  padding-right: 34px;
+  padding-bottom: 40px;
+  box-sizing: border-box;
+}
+
+.profile-page {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-top: 0 !important;
+  min-height: 100%;
+}
+
+.profile-page-header {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  position: relative;
+  z-index: 2;
+}
+
+.profile-page-header h1 {
+  margin-top: 0 !important;
+}
+
+/* Keep modal completely above the page */
+.profile-page > div[style*="position: fixed"] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+  z-index: 9999 !important;
+}
+
+.profile-page > div[style*="position: fixed"] > .profile-card {
+  width: min(100%, 560px) !important;
+  max-height: calc(100vh - 48px) !important;
+  overflow-y: auto !important;
+}
+/* =========================================================
+   CHANGE ROLE MODAL
+   ========================================================= */
+
+.role-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(15, 23, 42, 0.52);
+
+  overflow-y: auto;
+}
+
+.role-modal {
+  width: 100%;
+  max-width: 500px;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+
+  border: 1px solid #e5eaf0;
+  border-radius: 16px;
+
+  box-shadow:
+    0 20px 55px rgba(15, 23, 42, 0.18);
+
+  padding: 28px;
+
+  overflow: hidden;
+}
+
+/* HEADER */
+
+.role-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  margin-bottom: 24px;
+}
+
+.role-modal-header h2 {
+  margin: 0;
+
+  color: #172033;
+
+  font-size: 22px;
+  font-weight: 750;
+
+  line-height: 1.3;
+}
+
+.role-modal-header p {
+  margin: 7px 0 0;
+
+  color: #667085;
+
+  font-size: 13px;
+  line-height: 1.55;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.role-modal-close {
+  width: 34px;
+  height: 34px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #f2f4f7;
+  color: #667085;
+
+  font-size: 22px;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.role-modal-close:hover {
+  background: #e9edf2;
+  color: #344054;
+}
+
+/* FIELDS */
+
+.role-modal-field {
+  width: 100%;
+
+  margin-bottom: 20px;
+}
+
+.role-modal-field label {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #344054;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  line-height: 1.4;
+}
+
+.role-modal-field input,
+.role-modal-field select {
+  display: block;
+
+  width: 100%;
+  height: 48px;
+
+  box-sizing: border-box;
+
+  padding: 0 14px;
+
+  border: 1px solid #dce2e9;
+  border-radius: 9px;
+
+  background: #ffffff;
+  color: #344054;
+
+  font-family: inherit;
+  font-size: 13px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.role-modal-field input:focus,
+.role-modal-field select:focus {
+  border-color: #159a91;
+
+  box-shadow:
+    0 0 0 3px rgba(21, 154, 145, 0.09);
+}
+
+.role-modal-field input:disabled {
+  background: #f8fafc;
+  color: #667085;
+
+  cursor: not-allowed;
+}
+
+.role-modal-field select {
+  cursor: pointer;
+}
+
+/* HELPER TEXT */
+
+.role-modal-field small {
+  display: block;
+
+  margin-top: 7px;
+
+  color: #98a2b3;
+
+  font-size: 11px;
+  line-height: 1.5;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ERROR */
+
+.role-modal-error {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  margin-bottom: 18px;
+  padding: 11px 13px;
+
+  border: 1px solid #fecdca;
+  border-radius: 8px;
+
+  background: #fef3f2;
+  color: #b42318;
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* ACTIONS */
+
+.role-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+
+  gap: 10px;
+
+  margin-top: 8px;
+  padding-top: 20px;
+
+  border-top: 1px solid #edf0f4;
+}
+
+.role-modal-actions button {
+  min-width: 120px;
+  height: 44px;
+
+  box-sizing: border-box;
+
+  padding: 0 18px;
+
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  white-space: nowrap;
+}
+
+.role-modal-cancel {
+  border: 1px solid #dce2e9;
+
+  background: #ffffff;
+  color: #475467;
+}
+
+.role-modal-cancel:hover {
+  background: #f8fafc;
+}
+
+.role-modal-submit {
+  border: 1px solid #159a91;
+
+  background: #159a91;
+  color: #ffffff;
+}
+
+.role-modal-submit:hover {
+  background: #12877f;
+}
+
+.role-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   ROLE FIELD ON PROFILE EDIT PAGE
+   ========================================================= */
+
+.profile-edit-form .ticket-form-group > div {
+  min-width: 0;
+}
+
+.profile-edit-form .ticket-form-group > div input {
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-edit-form .ticket-form-group > div button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+  .role-modal-overlay {
+    align-items: flex-start;
+
+    padding: 16px;
+  }
+
+  .role-modal {
+    max-width: 100%;
+
+    margin: 20px 0;
+
+    padding: 22px;
+  }
+
+  .role-modal-header h2 {
+    font-size: 20px;
+  }
+
+  .role-modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .role-modal-actions button {
+    width: 100%;
+  }
+
+}

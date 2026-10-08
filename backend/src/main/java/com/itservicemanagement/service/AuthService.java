@@ -12,7 +12,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class AuthService {
@@ -24,6 +26,20 @@ public class AuthService {
 
     @Value("${app.admin.registration-code}")
     private String adminRegistrationCode;
+
+    /*
+     * Temporary storage for registrations that have not completed
+     * OTP verification yet.
+     *
+     * Key   = email
+     * Value = registration details + OTP + expiry time
+     *
+     * IMPORTANT:
+     * The User entity is NOT stored in PostgreSQL until OTP
+     * verification succeeds.
+     */
+    private final Map<String, PendingRegistration> pendingRegistrations =
+            new ConcurrentHashMap<>();
 
     public AuthService(
             UserRepository userRepository,
@@ -37,8 +53,9 @@ public class AuthService {
         this.emailService = emailService;
     }
 
+
     // ============================================================
-    // REGISTER
+    // REGISTER / SEND OTP
     // ============================================================
 
     public String register(RegisterRequest request) {
@@ -50,14 +67,14 @@ public class AuthService {
             );
         }
 
-        // Check whether email already exists.
+        // Check whether email is already registered.
         if (userRepository.existsByEmail(request.email())) {
             throw new IllegalArgumentException(
                     "Email already registered"
             );
         }
 
-        // Check whether mobile number already exists.
+        // Check whether mobile number is already registered.
         if (userRepository.existsByMobileNumber(request.mobileNumber())) {
             throw new IllegalArgumentException(
                     "Mobile number already registered"
@@ -73,6 +90,7 @@ public class AuthService {
             );
         }
 
+
         // ========================================================
         // ADMIN REGISTRATION VALIDATION
         // ========================================================
@@ -87,7 +105,7 @@ public class AuthService {
                 );
             }
 
-            // Only one ADMIN is allowed.
+            // Only one ADMIN account is allowed.
             if (!userRepository.findByRole(Role.ADMIN).isEmpty()) {
 
                 throw new IllegalArgumentException(
@@ -96,54 +114,64 @@ public class AuthService {
             }
         }
 
-        // Generate a six-digit OTP.
+
+        // ========================================================
+        // GENERATE OTP
+        // ========================================================
+
         String otp = generateOtp();
 
-        // Create the user object.
-        User user = User.builder()
-                .name(request.name())
-                .email(request.email())
-                .mobileNumber(request.mobileNumber())
-                .password(
-                        passwordEncoder.encode(
-                                request.password()
-                        )
-                )
-                .role(requestedRole)
-                .verified(false)
-                .verificationOtp(otp)
-                .otpExpiry(
-                        LocalDateTime.now().plusMinutes(5)
-                )
-                .build();
+        LocalDateTime expiry =
+                LocalDateTime.now().plusMinutes(5);
+
 
         /*
-         * IMPORTANT:
+         * Store registration temporarily.
          *
-         * We DO NOT save the user here.
-         *
-         * First send the OTP.
-         * The user will only be saved after successful OTP verification.
-         *
-         * This prevents an unverified account from being inserted into
-         * PostgreSQL when email sending fails.
+         * NO User object is created.
+         * NO database INSERT happens here.
          */
+        PendingRegistration pending =
+                new PendingRegistration(
+                        request.name(),
+                        request.email(),
+                        request.mobileNumber(),
+                        request.password(),
+                        requestedRole,
+                        otp,
+                        expiry
+                );
 
-        emailService.sendOtpEmail(
-                user.getEmail(),
-                otp,
-                "Account Registration"
+        pendingRegistrations.put(
+                request.email(),
+                pending
         );
 
-        /*
-         * Store the user only after the email was successfully sent.
-         *
-         * If emailService.sendOtpEmail() throws an exception,
-         * this line will never execute.
-         */
-        userRepository.save(user);
 
-        return "Registration successful. OTP sent for verification.";
+        // ========================================================
+        // SEND OTP EMAIL
+        // ========================================================
+
+        try {
+
+            emailService.sendOtpEmail(
+                    request.email(),
+                    otp,
+                    "Account Registration"
+            );
+
+        } catch (Exception e) {
+
+            // Email failed, so remove the pending registration.
+            pendingRegistrations.remove(request.email());
+
+            throw new IllegalArgumentException(
+                    "Unable to send OTP email. Please try again."
+            );
+        }
+
+
+        return "OTP sent successfully to your email.";
     }
 
 
@@ -153,34 +181,65 @@ public class AuthService {
 
     public String resendVerification(String email) {
 
-        User user = findUser(email);
+        PendingRegistration pending =
+                pendingRegistrations.get(email);
 
-        if (user.isVerified()) {
+        if (pending == null) {
+
             throw new IllegalArgumentException(
-                    "Account is already verified"
+                    "No pending registration found for this email"
             );
         }
 
-        String otp = generateOtp();
 
-        user.setVerificationOtp(otp);
+        // Generate a new OTP.
+        String newOtp = generateOtp();
 
-        user.setOtpExpiry(
-                LocalDateTime.now().plusMinutes(5)
+        LocalDateTime newExpiry =
+                LocalDateTime.now().plusMinutes(5);
+
+
+        // Create updated pending registration.
+        PendingRegistration updated =
+                new PendingRegistration(
+                        pending.name(),
+                        pending.email(),
+                        pending.mobileNumber(),
+                        pending.password(),
+                        pending.role(),
+                        newOtp,
+                        newExpiry
+                );
+
+
+        // Update temporary registration.
+        pendingRegistrations.put(
+                email,
+                updated
         );
 
-        /*
-         * Send the new OTP first.
-         *
-         * If sending fails, the old OTP remains in the database.
-         */
-        emailService.sendOtpEmail(
-                user.getEmail(),
-                otp,
-                "Account Verification"
-        );
 
-        userRepository.save(user);
+        try {
+
+            emailService.sendOtpEmail(
+                    email,
+                    newOtp,
+                    "Account Verification"
+            );
+
+        } catch (Exception e) {
+
+            // Restore previous pending registration if email fails.
+            pendingRegistrations.put(
+                    email,
+                    pending
+            );
+
+            throw new IllegalArgumentException(
+                    "Unable to send OTP email. Please try again."
+            );
+        }
+
 
         return "Verification OTP sent successfully.";
     }
@@ -193,29 +252,87 @@ public class AuthService {
     public AuthResponse verifyRegistration(
             VerifyOtpRequest request) {
 
-        User user = findUser(request.email());
 
-        if (user.isVerified()) {
+        // Find temporary registration.
+        PendingRegistration pending =
+                pendingRegistrations.get(request.email());
+
+
+        if (pending == null) {
+
             throw new IllegalArgumentException(
-                    "Account is already verified"
+                    "Registration not found or already completed"
             );
         }
 
-        // Validate the OTP.
+
+        // Check OTP.
         validateOtp(
-                user.getVerificationOtp(),
-                user.getOtpExpiry(),
+                pending.otp(),
+                pending.otpExpiry(),
                 request.otp()
         );
 
-        // OTP is correct, so verify the account.
-        user.setVerified(true);
 
-        // OTP is no longer needed.
-        user.setVerificationOtp(null);
-        user.setOtpExpiry(null);
+        // ========================================================
+        // CHECK DUPLICATES AGAIN
+        // ========================================================
 
+        /*
+         * This second check protects against another account
+         * being created with the same email/mobile while this
+         * registration was waiting for OTP verification.
+         */
+
+        if (userRepository.existsByEmail(pending.email())) {
+
+            pendingRegistrations.remove(request.email());
+
+            throw new IllegalArgumentException(
+                    "Email already registered"
+            );
+        }
+
+        if (userRepository.existsByMobileNumber(
+                pending.mobileNumber())) {
+
+            pendingRegistrations.remove(request.email());
+
+            throw new IllegalArgumentException(
+                    "Mobile number already registered"
+            );
+        }
+
+
+        // ========================================================
+        // CREATE USER ONLY AFTER OTP IS CORRECT
+        // ========================================================
+
+        User user = User.builder()
+                .name(pending.name())
+                .email(pending.email())
+                .mobileNumber(pending.mobileNumber())
+                .password(
+                        passwordEncoder.encode(
+                                pending.password()
+                        )
+                )
+                .role(pending.role())
+                .verified(true)
+                .verificationOtp(null)
+                .otpExpiry(null)
+                .build();
+
+
+        // NOW the user is finally saved.
         userRepository.save(user);
+
+
+        // Remove temporary registration.
+        pendingRegistrations.remove(
+                request.email()
+        );
+
 
         // Generate JWT and log the user in.
         return createAuthResponse(user);
@@ -268,11 +385,12 @@ public class AuthService {
                 LocalDateTime.now().plusMinutes(5)
         );
 
+
         /*
          * Send email first.
          *
-         * We only save the new reset OTP if the email was sent
-         * successfully.
+         * The database is updated only after email sending
+         * succeeds.
          */
         emailService.sendOtpEmail(
                 user.getEmail(),
@@ -406,5 +524,27 @@ public class AuthService {
                 user.getEmail(),
                 user.getRole().name()
         );
+    }
+
+
+    // ============================================================
+    // PENDING REGISTRATION
+    // ============================================================
+
+    /*
+     * Temporary object used while the user is waiting
+     * for OTP verification.
+     *
+     * This is NOT a database entity.
+     */
+    private record PendingRegistration(
+            String name,
+            String email,
+            String mobileNumber,
+            String password,
+            Role role,
+            String otp,
+            LocalDateTime otpExpiry
+    ) {
     }
 }

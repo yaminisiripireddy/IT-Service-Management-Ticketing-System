@@ -88,16 +88,18 @@ function Navbar() {
             <span className="nav-label">Tickets</span>
           </NavLink>
 
-          <NavLink
-            to="/create-ticket"
-            onClick={closeMobile}
-            className={({ isActive }) =>
-              `nav-item ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="nav-icon">＋</span>
-            <span className="nav-label">Create Ticket</span>
-          </NavLink>
+          {userRole === "EMPLOYEE" && (
+            <NavLink
+              to="/create-ticket"
+              onClick={closeMobile}
+              className={({ isActive }) =>
+                `nav-item ${isActive ? "active" : ""}`
+              }
+            >
+              <span className="nav-icon">＋</span>
+              <span className="nav-label">Create Ticket</span>
+            </NavLink>
+          )}
 
           {userRole === "ADMIN" && (
             <>

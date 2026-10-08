@@ -15,25 +15,79 @@ function TicketDetails() {
   const [agents, setAgents] = useState([]);
 
   const [comment, setComment] = useState("");
+
+  // Management form values
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("");
   const [assignedTo, setAssignedTo] = useState("");
 
+  // Original management values
+  const [originalStatus, setOriginalStatus] = useState("");
+  const [originalPriority, setOriginalPriority] = useState("");
+  const [originalAssignedTo, setOriginalAssignedTo] = useState("");
+
+  // Employee edit form
+  const [editMode, setEditMode] = useState(false);
+
+  const [editForm, setEditForm] = useState({
+    title: "",
+    description: "",
+    priority: "MEDIUM",
+  });
+
   const [loading, setLoading] = useState(true);
   const [commentLoading, setCommentLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [editLoading, setEditLoading] = useState(false);
 
   const [error, setError] = useState("");
   const [actionMessage, setActionMessage] = useState("");
 
-  const canManage =
-    role === "SUPPORT_AGENT" || role === "ADMIN";
+  // =========================================================
+  // ROLE PERMISSIONS
+  // =========================================================
 
-  const canClose =
-    role === "EMPLOYEE" &&
+  const isAdmin = role === "ADMIN";
+
+  const isSupportAgent = role === "SUPPORT_AGENT";
+
+  const isEmployee = role === "EMPLOYEE";
+
+  // Employee can edit only their own ticket.
+  const canEdit =
+    isEmployee &&
     ticket &&
-    ticket.createdById === currentUserId &&
-    ticket.status === "RESOLVED";
+    ticket.createdById === currentUserId;
+
+  // Support Agent can manage only their assigned ticket.
+  const canWork =
+    isSupportAgent || isAdmin;
+
+  // ONLY ADMIN can assign support agents.
+  const canAssign =
+    isAdmin;
+
+  // Employee and Admin can change priority.
+  const canChangePriority =
+    isAdmin ||
+    (
+      isEmployee &&
+      ticket &&
+      ticket.createdById === currentUserId
+    );
+
+  // Support Agent can close assigned RESOLVED ticket.
+  // Admin can also close a resolved ticket.
+  const canClose =
+    ticket &&
+    ticket.status === "RESOLVED" &&
+    (
+      isAdmin ||
+      (
+        isSupportAgent &&
+        ticket.assignedToId === currentUserId
+      )
+    );
 
   // =========================================================
   // LOAD TICKET
@@ -50,16 +104,36 @@ function TicketDetails() {
         }
       );
 
-      setTicket(response.data);
-      setStatus(response.data.status);
-      setPriority(response.data.priority);
-      setAssignedTo(response.data.assignedToId || "");
+      const data = response.data;
+
+      setTicket(data);
+
+      setStatus(data.status);
+      setOriginalStatus(data.status);
+
+      setPriority(data.priority);
+      setOriginalPriority(data.priority);
+
+      setAssignedTo(
+        data.assignedToId || ""
+      );
+
+      setOriginalAssignedTo(
+        data.assignedToId || ""
+      );
+
+      setEditForm({
+        title: data.title || "",
+        description: data.description || "",
+        priority: data.priority || "MEDIUM",
+      });
+
     } catch (err) {
       console.error(err);
 
       setError(
         err.response?.data?.message ||
-          "Unable to load ticket."
+        "Unable to load ticket."
       );
     }
   };
@@ -80,17 +154,21 @@ function TicketDetails() {
       );
 
       setComments(response.data);
+
     } catch (err) {
       console.error(err);
     }
   };
 
   // =========================================================
-  // LOAD SUPPORT AGENTS
+  // LOAD AGENTS
+  //
+  // ONLY ADMIN
   // =========================================================
 
   const loadAgents = async () => {
-    if (!canManage) {
+
+    if (!isAdmin) {
       return;
     }
 
@@ -105,17 +183,20 @@ function TicketDetails() {
       );
 
       setAgents(response.data);
+
     } catch (err) {
       console.error(err);
     }
   };
 
   // =========================================================
-  // LOAD PAGE DATA
+  // LOAD PAGE
   // =========================================================
 
   useEffect(() => {
+
     const loadData = async () => {
+
       setLoading(true);
       setError("");
 
@@ -127,6 +208,7 @@ function TicketDetails() {
     };
 
     loadData();
+
   }, [id]);
 
   // =========================================================
@@ -134,111 +216,107 @@ function TicketDetails() {
   // =========================================================
 
   const formatDate = (date) => {
+
     if (!date) {
       return "-";
     }
 
-    return new Date(date).toLocaleString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
+    return new Date(date).toLocaleString(
+      "en-IN",
+      {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }
+    );
+  };
+
+  // =========================================================
+  // START EMPLOYEE EDIT
+  // =========================================================
+
+  const handleStartEdit = () => {
+
+    setEditForm({
+      title: ticket.title || "",
+      description: ticket.description || "",
+      priority: ticket.priority || "MEDIUM",
     });
+
+    setActionMessage("");
+    setEditMode(true);
   };
 
   // =========================================================
-  // STATUS UPDATE
+  // CANCEL EMPLOYEE EDIT
   // =========================================================
 
-  const handleStatusChange = async (newStatus) => {
-    try {
-      setActionLoading(true);
-      setActionMessage("");
+  const handleCancelEdit = () => {
 
-      const response = await axios.put(
-        `http://localhost:8080/api/tickets/${id}/status?status=${newStatus}`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+    setEditForm({
+      title: ticket.title || "",
+      description: ticket.description || "",
+      priority: ticket.priority || "MEDIUM",
+    });
 
-      setTicket(response.data);
-      setStatus(response.data.status);
+    setEditMode(false);
+    setActionMessage("");
+  };
+
+  // =========================================================
+  // EMPLOYEE EDIT CHANGE
+  // =========================================================
+
+  const handleEditChange = (event) => {
+
+    const { name, value } = event.target;
+
+    setEditForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  // =========================================================
+  // SAVE EMPLOYEE EDIT
+  // =========================================================
+
+  const handleSaveEdit = async (event) => {
+
+    event.preventDefault();
+
+    if (!editForm.title.trim()) {
 
       setActionMessage(
-        "Ticket status updated successfully."
+        "Ticket title cannot be empty."
       );
-    } catch (err) {
-      console.error(err);
 
-      setActionMessage(
-        err.response?.data?.message ||
-          "Unable to update status."
-      );
-    } finally {
-      setActionLoading(false);
+      return;
     }
-  };
 
-  // =========================================================
-  // PRIORITY UPDATE
-  // =========================================================
-
-  const handlePriorityChange = async (newPriority) => {
-    try {
-      setActionLoading(true);
-      setActionMessage("");
-
-      const response = await axios.put(
-        `http://localhost:8080/api/tickets/${id}/priority?priority=${newPriority}`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      setTicket(response.data);
-      setPriority(response.data.priority);
+    if (!editForm.description.trim()) {
 
       setActionMessage(
-        "Ticket priority updated successfully."
+        "Ticket description cannot be empty."
       );
-    } catch (err) {
-      console.error(err);
 
-      setActionMessage(
-        err.response?.data?.message ||
-          "Unable to update priority."
-      );
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  // =========================================================
-  // ASSIGN TICKET
-  // =========================================================
-
-  const handleAssign = async (value) => {
-    setAssignedTo(value);
-
-    if (!value) {
       return;
     }
 
     try {
-      setActionLoading(true);
+
+      setEditLoading(true);
       setActionMessage("");
 
       const response = await axios.put(
-        `http://localhost:8080/api/tickets/${id}/assign?userId=${value}`,
-        {},
+        `http://localhost:8080/api/tickets/${id}`,
+        {
+          title: editForm.title.trim(),
+          description: editForm.description.trim(),
+          priority: editForm.priority,
+        },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -246,29 +324,198 @@ function TicketDetails() {
         }
       );
 
-      setTicket(response.data);
+      const updatedTicket = response.data;
+
+      setTicket(updatedTicket);
+
+      setStatus(updatedTicket.status);
+      setOriginalStatus(updatedTicket.status);
+
+      setPriority(updatedTicket.priority);
+      setOriginalPriority(updatedTicket.priority);
+
+      setAssignedTo(
+        updatedTicket.assignedToId || ""
+      );
+
+      setOriginalAssignedTo(
+        updatedTicket.assignedToId || ""
+      );
+
+      setEditForm({
+        title: updatedTicket.title || "",
+        description: updatedTicket.description || "",
+        priority:
+          updatedTicket.priority || "MEDIUM",
+      });
+
+      setEditMode(false);
 
       setActionMessage(
-        "Ticket assigned successfully."
+        "Ticket updated successfully."
       );
+
     } catch (err) {
+
       console.error(err);
 
       setActionMessage(
         err.response?.data?.message ||
-          "Unable to assign ticket."
+        "Unable to update ticket."
       );
+
     } finally {
+
+      setEditLoading(false);
+    }
+  };
+
+  // =========================================================
+  // SAVE MANAGEMENT CHANGES
+  //
+  // Status -> Support Agent/Admin
+  // Priority -> Admin only in this section
+  // Assignment -> Admin only
+  // =========================================================
+
+  const handleSaveManagement = async () => {
+
+    try {
+
+      setActionLoading(true);
+      setActionMessage("");
+
+      let updatedTicket = ticket;
+
+      // -----------------------------------------------------
+      // STATUS
+      // -----------------------------------------------------
+
+      if (status !== originalStatus) {
+
+        const response = await axios.put(
+          `http://localhost:8080/api/tickets/${id}/status?status=${status}`,
+          {},
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        updatedTicket = response.data;
+      }
+
+      // -----------------------------------------------------
+      // PRIORITY
+      //
+      // Only Admin can change it here.
+      // -----------------------------------------------------
+
+      if (
+        isAdmin &&
+        priority !== originalPriority
+      ) {
+
+        const response = await axios.put(
+          `http://localhost:8080/api/tickets/${id}/priority?priority=${priority}`,
+          {},
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        updatedTicket = response.data;
+      }
+
+      // -----------------------------------------------------
+      // ASSIGNMENT
+      //
+      // ONLY ADMIN
+      // -----------------------------------------------------
+
+      if (
+        isAdmin &&
+        String(assignedTo) !==
+          String(originalAssignedTo)
+      ) {
+
+        if (!assignedTo) {
+
+          setActionMessage(
+            "Please select a support agent."
+          );
+
+          setActionLoading(false);
+
+          return;
+        }
+
+        const response = await axios.put(
+          `http://localhost:8080/api/tickets/${id}/assign?userId=${assignedTo}`,
+          {},
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        updatedTicket = response.data;
+      }
+
+      // -----------------------------------------------------
+      // UPDATE UI
+      // -----------------------------------------------------
+
+      setTicket(updatedTicket);
+
+      setStatus(updatedTicket.status);
+      setOriginalStatus(updatedTicket.status);
+
+      setPriority(updatedTicket.priority);
+      setOriginalPriority(updatedTicket.priority);
+
+      setAssignedTo(
+        updatedTicket.assignedToId || ""
+      );
+
+      setOriginalAssignedTo(
+        updatedTicket.assignedToId || ""
+      );
+
+      setActionMessage(
+        "Ticket changes saved successfully."
+      );
+
+    } catch (err) {
+
+      console.error(err);
+
+      setActionMessage(
+        err.response?.data?.message ||
+        "Unable to save ticket changes."
+      );
+
+    } finally {
+
       setActionLoading(false);
     }
   };
 
   // =========================================================
   // CLOSE TICKET
+  //
+  // Support Agent/Admin
+  // Only after RESOLVED.
   // =========================================================
 
   const handleCloseTicket = async () => {
+
     try {
+
       setActionLoading(true);
       setActionMessage("");
 
@@ -282,20 +529,28 @@ function TicketDetails() {
         }
       );
 
-      setTicket(response.data);
-      setStatus(response.data.status);
+      const updatedTicket = response.data;
+
+      setTicket(updatedTicket);
+
+      setStatus(updatedTicket.status);
+      setOriginalStatus(updatedTicket.status);
 
       setActionMessage(
         "Ticket closed successfully."
       );
+
     } catch (err) {
+
       console.error(err);
 
       setActionMessage(
         err.response?.data?.message ||
-          "Unable to close ticket."
+        "Unable to close ticket."
       );
+
     } finally {
+
       setActionLoading(false);
     }
   };
@@ -305,6 +560,7 @@ function TicketDetails() {
   // =========================================================
 
   const handleAddComment = async (event) => {
+
     event.preventDefault();
 
     if (!comment.trim()) {
@@ -312,7 +568,9 @@ function TicketDetails() {
     }
 
     try {
+
       setCommentLoading(true);
+      setActionMessage("");
 
       await axios.post(
         `http://localhost:8080/api/tickets/${id}/comments`,
@@ -329,14 +587,22 @@ function TicketDetails() {
       setComment("");
 
       await loadComments();
+
+      setActionMessage(
+        "Comment added successfully."
+      );
+
     } catch (err) {
+
       console.error(err);
 
       setActionMessage(
         err.response?.data?.message ||
-          "Unable to add comment."
+        "Unable to add comment."
       );
+
     } finally {
+
       setCommentLoading(false);
     }
   };
@@ -346,11 +612,14 @@ function TicketDetails() {
   // =========================================================
 
   if (loading) {
+
     return (
       <div className="ticket-details-state">
+
         <div className="ticket-details-loader"></div>
 
         <p>Loading ticket...</p>
+
       </div>
     );
   }
@@ -360,13 +629,17 @@ function TicketDetails() {
   // =========================================================
 
   if (error || !ticket) {
+
     return (
       <div className="ticket-details-state">
+
         <div className="ticket-details-state-icon">
           !
         </div>
 
-        <h3>Unable to load ticket</h3>
+        <h3>
+          Unable to load ticket
+        </h3>
 
         <p>
           {error || "Ticket was not found."}
@@ -378,6 +651,7 @@ function TicketDetails() {
         >
           Back to Tickets
         </button>
+
       </div>
     );
   }
@@ -389,11 +663,14 @@ function TicketDetails() {
   return (
     <div className="ticket-details-page">
 
-      {/* HEADER */}
+      {/* =====================================================
+          HEADER
+          ===================================================== */}
 
       <div className="ticket-details-header">
 
         <div>
+
           <button
             className="ticket-back-button"
             onClick={() => navigate("/tickets")}
@@ -404,6 +681,7 @@ function TicketDetails() {
           <div className="ticket-details-title-row">
 
             <div>
+
               <div className="ticket-details-id">
                 Ticket #{ticket.id}
               </div>
@@ -415,9 +693,11 @@ function TicketDetails() {
               <p className="page-description">
                 Service request details and activity.
               </p>
+
             </div>
 
           </div>
+
         </div>
 
         <div className="ticket-details-header-status">
@@ -433,14 +713,19 @@ function TicketDetails() {
                     : "ticket-status-closed"
             }`}
           >
-            {ticket.status.replace("_", " ")}
+            {ticket.status.replace(
+              "_",
+              " "
+            )}
           </span>
 
         </div>
 
       </div>
 
-      {/* ACTION MESSAGE */}
+      {/* =====================================================
+          ACTION MESSAGE
+          ===================================================== */}
 
       {actionMessage && (
         <div className="ticket-action-message">
@@ -448,49 +733,185 @@ function TicketDetails() {
         </div>
       )}
 
-      {/* MAIN GRID */}
+      {/* =====================================================
+          MAIN GRID
+          ===================================================== */}
 
       <div className="ticket-details-layout">
 
-        {/* LEFT SIDE */}
+        {/* ===================================================
+            LEFT SIDE
+            =================================================== */}
 
         <div className="ticket-details-main">
 
-          {/* DESCRIPTION */}
+          {/* =================================================
+              DESCRIPTION / EMPLOYEE EDIT
+              ================================================= */}
 
           <section className="ticket-details-card">
 
             <div className="ticket-details-card-heading">
 
               <div>
-                <h2>Description</h2>
+
+                <h2>
+                  {editMode
+                    ? "Edit Ticket"
+                    : "Description"}
+                </h2>
 
                 <p>
-                  Information provided with the
-                  service request.
+                  {editMode
+                    ? "Update the details of your service request."
+                    : "Information provided with the service request."}
                 </p>
+
               </div>
 
+              {/* Employee edit button */}
+
+              {canEdit && !editMode && (
+
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={handleStartEdit}
+                >
+                  ✎ Edit Ticket
+                </button>
+
+              )}
+
             </div>
 
-            <div className="ticket-description">
-              {ticket.description}
-            </div>
+            {!editMode ? (
+
+              <div className="ticket-description">
+                {ticket.description}
+              </div>
+
+            ) : (
+
+              <form onSubmit={handleSaveEdit}>
+
+                <div className="ticket-form-group">
+
+                  <label htmlFor="edit-title">
+                    Ticket title
+                  </label>
+
+                  <input
+                    id="edit-title"
+                    name="title"
+                    type="text"
+                    value={editForm.title}
+                    onChange={handleEditChange}
+                    disabled={editLoading}
+                    required
+                  />
+
+                </div>
+
+                <div className="ticket-form-group">
+
+                  <label htmlFor="edit-description">
+                    Description
+                  </label>
+
+                  <textarea
+                    id="edit-description"
+                    name="description"
+                    value={editForm.description}
+                    onChange={handleEditChange}
+                    rows="7"
+                    disabled={editLoading}
+                    required
+                  />
+
+                </div>
+
+                <div className="ticket-form-group">
+
+                  <label htmlFor="edit-priority">
+                    Priority
+                  </label>
+
+                  <select
+                    id="edit-priority"
+                    name="priority"
+                    value={editForm.priority}
+                    onChange={handleEditChange}
+                    disabled={editLoading}
+                  >
+
+                    <option value="LOW">
+                      Low
+                    </option>
+
+                    <option value="MEDIUM">
+                      Medium
+                    </option>
+
+                    <option value="HIGH">
+                      High
+                    </option>
+
+                    <option value="CRITICAL">
+                      Critical
+                    </option>
+
+                  </select>
+
+                </div>
+
+                <div className="ticket-form-actions">
+
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={handleCancelEdit}
+                    disabled={editLoading}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="primary-button"
+                    disabled={editLoading}
+                  >
+                    {editLoading
+                      ? "Saving..."
+                      : "Save Changes"}
+                  </button>
+
+                </div>
+
+              </form>
+
+            )}
 
           </section>
 
-          {/* COMMENTS */}
+          {/* =================================================
+              COMMENTS
+              ================================================= */}
 
           <section className="ticket-details-card">
 
             <div className="ticket-details-card-heading">
 
               <div>
-                <h2>Activity & Comments</h2>
+
+                <h2>
+                  Activity & Comments
+                </h2>
 
                 <p>
                   Communication related to this ticket.
                 </p>
+
               </div>
 
               <span className="ticket-comment-count">
@@ -502,20 +923,26 @@ function TicketDetails() {
             <div className="ticket-comments">
 
               {comments.length === 0 ? (
+
                 <div className="ticket-no-comments">
                   No comments yet.
                 </div>
+
               ) : (
+
                 comments.map((item) => (
+
                   <div
                     className="ticket-comment"
                     key={item.id}
                   >
 
                     <div className="ticket-comment-avatar">
+
                       {item.userName
                         ?.charAt(0)
                         ?.toUpperCase() || "U"}
+
                     </div>
 
                     <div className="ticket-comment-content">
@@ -548,12 +975,12 @@ function TicketDetails() {
                     </div>
 
                   </div>
+
                 ))
+
               )}
 
             </div>
-
-            {/* ADD COMMENT */}
 
             <form
               className="ticket-comment-form"
@@ -597,22 +1024,30 @@ function TicketDetails() {
 
         </div>
 
-        {/* RIGHT SIDE */}
+        {/* ===================================================
+            RIGHT SIDE
+            =================================================== */}
 
         <aside className="ticket-details-side">
 
-          {/* INFORMATION */}
+          {/* =================================================
+              TICKET INFORMATION
+              ================================================= */}
 
           <section className="ticket-details-card">
 
             <div className="ticket-details-card-heading">
 
               <div>
-                <h2>Ticket Information</h2>
+
+                <h2>
+                  Ticket Information
+                </h2>
 
                 <p>
                   Current ticket state.
                 </p>
+
               </div>
 
             </div>
@@ -620,39 +1055,51 @@ function TicketDetails() {
             <div className="ticket-info-list">
 
               <div className="ticket-info-row">
+
                 <span>Status</span>
 
                 <strong>
-                  {ticket.status.replace("_", " ")}
+                  {ticket.status.replace(
+                    "_",
+                    " "
+                  )}
                 </strong>
+
               </div>
 
               <div className="ticket-info-row">
+
                 <span>Priority</span>
 
                 <strong>
                   {ticket.priority}
                 </strong>
+
               </div>
 
               <div className="ticket-info-row">
+
                 <span>Created By</span>
 
                 <strong>
                   {ticket.createdByName}
                 </strong>
+
               </div>
 
               <div className="ticket-info-row">
+
                 <span>Assigned To</span>
 
                 <strong>
                   {ticket.assignedToName ||
                     "Unassigned"}
                 </strong>
+
               </div>
 
               <div className="ticket-info-row">
+
                 <span>Created</span>
 
                 <strong>
@@ -660,9 +1107,11 @@ function TicketDetails() {
                     ticket.createdAt
                   )}
                 </strong>
+
               </div>
 
               <div className="ticket-info-row">
+
                 <span>Updated</span>
 
                 <strong>
@@ -670,30 +1119,40 @@ function TicketDetails() {
                     ticket.updatedAt
                   )}
                 </strong>
+
               </div>
 
             </div>
 
           </section>
 
-          {/* MANAGEMENT */}
+          {/* =================================================
+              MANAGEMENT
+              ================================================= */}
 
-          {canManage && (
+          {canWork && (
+
             <section className="ticket-details-card">
 
               <div className="ticket-details-card-heading">
 
                 <div>
-                  <h2>Manage Ticket</h2>
+
+                  <h2>
+                    Manage Ticket
+                  </h2>
 
                   <p>
                     Update service request workflow.
                   </p>
+
                 </div>
 
               </div>
 
               <div className="ticket-management-form">
+
+                {/* STATUS */}
 
                 <label>
                   Status
@@ -702,14 +1161,13 @@ function TicketDetails() {
                 <select
                   value={status}
                   disabled={actionLoading}
-                  onChange={(event) => {
-                    setStatus(event.target.value);
-
-                    handleStatusChange(
+                  onChange={(event) =>
+                    setStatus(
                       event.target.value
-                    );
-                  }}
+                    )
+                  }
                 >
+
                   <option value="OPEN">
                     Open
                   </option>
@@ -722,78 +1180,126 @@ function TicketDetails() {
                     Resolved
                   </option>
 
-                  <option value="CLOSED">
-                    Closed
-                  </option>
-                </select>
+                  {/* Admin can directly select Closed.
+                      Support Agent uses Close Ticket button. */}
 
-                <label>
-                  Priority
-                </label>
-
-                <select
-                  value={priority}
-                  disabled={actionLoading}
-                  onChange={(event) => {
-                    setPriority(event.target.value);
-
-                    handlePriorityChange(
-                      event.target.value
-                    );
-                  }}
-                >
-                  <option value="LOW">
-                    Low
-                  </option>
-
-                  <option value="MEDIUM">
-                    Medium
-                  </option>
-
-                  <option value="HIGH">
-                    High
-                  </option>
-
-                  <option value="CRITICAL">
-                    Critical
-                  </option>
-                </select>
-
-                <label>
-                  Assign Support Agent
-                </label>
-
-                <select
-                  value={assignedTo}
-                  disabled={actionLoading}
-                  onChange={(event) =>
-                    handleAssign(
-                      event.target.value
-                    )
-                  }
-                >
-                  <option value="">
-                    Unassigned
-                  </option>
-
-                  {agents.map((agent) => (
-                    <option
-                      key={agent.id}
-                      value={agent.id}
-                    >
-                      {agent.name}
+                  {isAdmin && (
+                    <option value="CLOSED">
+                      Closed
                     </option>
-                  ))}
+                  )}
+
                 </select>
+
+                {/* PRIORITY
+                    ADMIN ONLY
+                */}
+
+                {isAdmin && (
+
+                  <>
+                    <label>
+                      Priority
+                    </label>
+
+                    <select
+                      value={priority}
+                      disabled={actionLoading}
+                      onChange={(event) =>
+                        setPriority(
+                          event.target.value
+                        )
+                      }
+                    >
+
+                      <option value="LOW">
+                        Low
+                      </option>
+
+                      <option value="MEDIUM">
+                        Medium
+                      </option>
+
+                      <option value="HIGH">
+                        High
+                      </option>
+
+                      <option value="CRITICAL">
+                        Critical
+                      </option>
+
+                    </select>
+                  </>
+
+                )}
+
+                {/* ASSIGNMENT
+                    ADMIN ONLY
+                */}
+
+                {canAssign && (
+
+                  <>
+                    <label>
+                      Assign Support Agent
+                    </label>
+
+                    <select
+                      value={assignedTo}
+                      disabled={actionLoading}
+                      onChange={(event) =>
+                        setAssignedTo(
+                          event.target.value
+                        )
+                      }
+                    >
+
+                      <option value="">
+                        Unassigned
+                      </option>
+
+                      {agents.map((agent) => (
+
+                        <option
+                          key={agent.id}
+                          value={agent.id}
+                        >
+                          {agent.name}
+                        </option>
+
+                      ))}
+
+                    </select>
+                  </>
+
+                )}
+
+                {/* SAVE MANAGEMENT */}
+
+                <button
+                  type="button"
+                  className="primary-button"
+                  disabled={actionLoading}
+                  onClick={handleSaveManagement}
+                >
+                  {actionLoading
+                    ? "Saving..."
+                    : "Save Changes"}
+                </button>
 
               </div>
 
             </section>
+
           )}
 
-          {/* EMPLOYEE CLOSE */}
+          {/* =================================================
+              CLOSE TICKET
+              SUPPORT AGENT / ADMIN
+              ================================================= */}
 
           {canClose && (
+
             <section className="ticket-close-card">
 
               <div className="ticket-close-icon">
@@ -807,8 +1313,8 @@ function TicketDetails() {
                 </h3>
 
                 <p>
-                  If your issue has been resolved,
-                  you can close this ticket.
+                  The service has been completed.
+                  Close this ticket to finish the workflow.
                 </p>
 
               </div>
@@ -824,6 +1330,7 @@ function TicketDetails() {
               </button>
 
             </section>
+
           )}
 
         </aside>

@@ -3,6 +3,7 @@ package com.itservicemanagement.config;
 import com.itservicemanagement.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -47,14 +48,24 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
+                        // Browser CORS preflight
+                        .requestMatchers(HttpMethod.OPTIONS, "/**")
+                        .permitAll()
+
+                        // Authentication endpoints
                         .requestMatchers(
                                 "/api/auth/**",
                                 "/error"
-                        ).permitAll()
+                        )
+                        .permitAll()
 
+                        // Admin API area
                         .requestMatchers("/api/admin/**")
                         .hasRole("ADMIN")
 
+                        // Everything else requires login.
+                        // Individual controllers use @PreAuthorize
+                        // for Employee / Support Agent / Admin permissions.
                         .anyRequest()
                         .authenticated()
                 )

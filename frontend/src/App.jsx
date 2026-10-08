@@ -21,6 +21,11 @@ import VerifyRegistration from "./pages/VerifyRegistration";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 
+
+/* =========================================================
+   PROTECTED ROUTE
+   ========================================================= */
+
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("token");
 
@@ -28,8 +33,19 @@ function ProtectedRoute({ children }) {
     return <Navigate to="/login" replace />;
   }
 
-  return <div className="app-main">{children}</div>;
+  return (
+    <main className="app-main">
+      <div className="app-content">
+        {children}
+      </div>
+    </main>
+  );
 }
+
+
+/* =========================================================
+   ADMIN ROUTE
+   ========================================================= */
 
 function AdminRoute({ children }) {
   const token = localStorage.getItem("token");
@@ -43,8 +59,19 @@ function AdminRoute({ children }) {
     return <Navigate to="/dashboard" replace />;
   }
 
-  return <div className="app-main">{children}</div>;
+  return (
+    <main className="app-main">
+      <div className="app-content">
+        {children}
+      </div>
+    </main>
+  );
 }
+
+
+/* =========================================================
+   APPLICATION CONTENT
+   ========================================================= */
 
 function AppContent() {
   const location = useLocation();
@@ -67,11 +94,15 @@ function AppContent() {
 
   return (
     <>
+      {/* NAVBAR / SIDEBAR */}
       {token && !isAuthPage && <Navbar />}
 
       <Routes>
 
-        {/* HOME */}
+        {/* =================================================
+            HOME
+            ================================================= */}
+
         <Route
           path="/"
           element={
@@ -89,7 +120,11 @@ function AppContent() {
           }
         />
 
-        {/* AUTH */}
+
+        {/* =================================================
+            AUTHENTICATION
+            ================================================= */}
+
         <Route
           path="/login"
           element={
@@ -120,20 +155,30 @@ function AppContent() {
 
         <Route
           path="/verify-registration"
-          element={<VerifyRegistration />}
+          element={
+            <VerifyRegistration />
+          }
         />
 
         <Route
           path="/forgot-password"
-          element={<ForgotPassword />}
+          element={
+            <ForgotPassword />
+          }
         />
 
         <Route
           path="/reset-password"
-          element={<ResetPassword />}
+          element={
+            <ResetPassword />
+          }
         />
 
-        {/* APPLICATION */}
+
+        {/* =================================================
+            APPLICATION
+            ================================================= */}
+
         <Route
           path="/dashboard"
           element={
@@ -179,7 +224,11 @@ function AppContent() {
           }
         />
 
-        {/* ADMIN */}
+
+        {/* =================================================
+            ADMIN
+            ================================================= */}
+
         <Route
           path="/users"
           element={
@@ -189,7 +238,11 @@ function AppContent() {
           }
         />
 
-        {/* FALLBACK */}
+
+        {/* =================================================
+            FALLBACK
+            ================================================= */}
+
         <Route
           path="*"
           element={
@@ -208,6 +261,11 @@ function AppContent() {
     </>
   );
 }
+
+
+/* =========================================================
+   APP
+   ========================================================= */
 
 function App() {
   return (
