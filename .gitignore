@@ -23,4 +23,9 @@ frontend/dist/
 Thumbs.db
 # Project backup archives
 backend.zip
-frontend.zip
+frontend.zipbackend/IN_PROGRESS
+backend/RESOLVED
+backend/all
+backend/any
+backend/assigned
+backend/own
