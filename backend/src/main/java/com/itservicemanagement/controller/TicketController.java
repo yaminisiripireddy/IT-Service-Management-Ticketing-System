@@ -1,5 +1,5 @@
-package com.itservicemanagement.controller;
 
+package com.itservicemanagement.controller;
 import com.itservicemanagement.dto.CommentRequest;
 import com.itservicemanagement.dto.CommentResponse;
 import com.itservicemanagement.dto.TicketRequest;
@@ -13,13 +13,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-
 @RestController
 @RequestMapping("/api/tickets")
 public class TicketController {
-
     private final TicketService ticketService;
 
     public TicketController(TicketService ticketService) {
@@ -28,12 +25,11 @@ public class TicketController {
 
     // =========================================================
     // CREATE TICKET
-    //
-    // EMPLOYEE ONLY
+    // Employee, Support Agent, and Admin
     // =========================================================
 
     @PostMapping
-    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('EMPLOYEE', 'SUPPORT_AGENT', 'ADMIN')")
     public ResponseEntity<TicketResponse> createTicket(
             @Valid @RequestBody TicketRequest request,
             Authentication authentication) {
@@ -50,12 +46,9 @@ public class TicketController {
 
     // =========================================================
     // GET TICKETS
-    //
     // Employee      -> own tickets
     // Support Agent -> assigned tickets
     // Admin         -> all tickets
-    //
-    // The actual filtering is done in TicketService.
     // =========================================================
 
     @GetMapping
@@ -72,10 +65,6 @@ public class TicketController {
 
     // =========================================================
     // GET SINGLE TICKET
-    //
-    // Employee      -> own ticket
-    // Support Agent -> assigned ticket
-    // Admin         -> any ticket
     // =========================================================
 
     @GetMapping("/{id}")
@@ -94,21 +83,7 @@ public class TicketController {
 
     // =========================================================
     // UPDATE TICKET DETAILS
-    //
-    // Employee -> own ticket
-    // Admin    -> any ticket
-    //
-    // Support Agent does NOT edit ticket details.
-    //
-    // Employee can edit:
-    //   title
-    //   description
-    //   priority
-    //
-    // Admin can edit:
-    //   title
-    //   description
-    //   priority
+    // Employee and Admin
     // =========================================================
 
     @PutMapping("/{id}")
@@ -128,12 +103,8 @@ public class TicketController {
     }
 
     // =========================================================
-    // UPDATE STATUS
-    //
-    // Support Agent -> assigned ticket
-    // Admin         -> any ticket
-    //
-    // Employee cannot change status.
+    // UPDATE TICKET STATUS
+    // Support Agent and Admin
     // =========================================================
 
     @PutMapping("/{id}/status")
@@ -154,11 +125,7 @@ public class TicketController {
 
     // =========================================================
     // CLOSE TICKET
-    //
-    // Support Agent -> assigned ticket
-    // Admin         -> any ticket
-    //
-    // Ticket must already be RESOLVED.
+    // Support Agent and Admin
     // =========================================================
 
     @PutMapping("/{id}/close")
@@ -176,12 +143,8 @@ public class TicketController {
     }
 
     // =========================================================
-    // UPDATE PRIORITY
-    //
-    // Employee -> own ticket
-    // Admin    -> any ticket
-    //
-    // Support Agent cannot change priority.
+    // UPDATE TICKET PRIORITY
+    // Employee and Admin
     // =========================================================
 
     @PutMapping("/{id}/priority")
@@ -202,8 +165,7 @@ public class TicketController {
 
     // =========================================================
     // ASSIGN TICKET
-    //
-    // ADMIN ONLY
+    // Admin only
     // =========================================================
 
     @PutMapping("/{id}/assign")
@@ -222,8 +184,7 @@ public class TicketController {
 
     // =========================================================
     // DELETE TICKET
-    //
-    // ADMIN ONLY
+    // Admin only
     // =========================================================
 
     @DeleteMapping("/{id}")
@@ -238,10 +199,6 @@ public class TicketController {
 
     // =========================================================
     // ADD COMMENT
-    //
-    // Employee      -> own ticket
-    // Support Agent -> assigned ticket
-    // Admin         -> any ticket
     // =========================================================
 
     @PostMapping("/{id}/comments")
@@ -264,10 +221,6 @@ public class TicketController {
 
     // =========================================================
     // GET COMMENTS
-    //
-    // Employee      -> own ticket
-    // Support Agent -> assigned ticket
-    // Admin         -> any ticket
     // =========================================================
 
     @GetMapping("/{id}/comments")

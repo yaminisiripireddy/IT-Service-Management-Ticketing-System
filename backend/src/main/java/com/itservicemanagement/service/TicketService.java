@@ -1,3 +1,4 @@
+
 package com.itservicemanagement.service;
 
 import com.itservicemanagement.dto.CommentRequest;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 @Service
 public class TicketService {
@@ -37,10 +39,7 @@ public class TicketService {
 
     // =========================================================
     // CREATE TICKET
-    //
-    // Employee only.
-    // Controller also protects this endpoint.
-    // Service checks again for defense in depth.
+    // Employee, Support Agent, and Admin can create tickets.
     // =========================================================
 
     @Transactional
@@ -49,12 +48,6 @@ public class TicketService {
             String email) {
 
         User user = getUser(email);
-
-        if (user.getRole() != Role.EMPLOYEE) {
-            throw new IllegalArgumentException(
-                    "Only employees can create tickets"
-            );
-        }
 
         Ticket ticket = Ticket.builder()
                 .title(request.title())
@@ -75,9 +68,8 @@ public class TicketService {
 
     // =========================================================
     // GET TICKETS
-    //
     // Employee      -> own tickets
-    // Support Agent -> assigned tickets
+    // Support Agent -> created tickets + assigned tickets
     // Admin         -> all tickets
     // =========================================================
 
@@ -96,9 +88,22 @@ public class TicketService {
 
         } else if (user.getRole() == Role.SUPPORT_AGENT) {
 
-            tickets = ticketRepository.findByAssignedToId(
-                    user.getId()
-            );
+            List<Ticket> createdTickets =
+                    ticketRepository.findByCreatedById(
+                            user.getId()
+                    );
+
+            List<Ticket> assignedTickets =
+                    ticketRepository.findByAssignedToId(
+                            user.getId()
+                    );
+
+            tickets = Stream.concat(
+                            createdTickets.stream(),
+                            assignedTickets.stream()
+                    )
+                    .distinct()
+                    .toList();
 
         } else if (user.getRole() == Role.ADMIN) {
 
@@ -135,10 +140,8 @@ public class TicketService {
 
     // =========================================================
     // UPDATE TICKET DETAILS
-    //
     // Employee -> own ticket
     // Admin    -> any ticket
-    //
     // Support Agent cannot edit ticket details.
     // =========================================================
 
@@ -151,8 +154,8 @@ public class TicketService {
         Ticket ticket = getTicketEntity(id);
         User user = getUser(email);
 
-        if (user.getRole() != Role.EMPLOYEE &&
-                user.getRole() != Role.ADMIN) {
+        if (user.getRole() != Role.EMPLOYEE
+                && user.getRole() != Role.ADMIN) {
 
             throw new IllegalArgumentException(
                     "Support agents cannot edit ticket details"
@@ -161,14 +164,14 @@ public class TicketService {
 
         checkTicketAccess(ticket, user);
 
-        if (request.title() != null &&
-                !request.title().isBlank()) {
+        if (request.title() != null
+                && !request.title().isBlank()) {
 
             ticket.setTitle(request.title().trim());
         }
 
-        if (request.description() != null &&
-                !request.description().isBlank()) {
+        if (request.description() != null
+                && !request.description().isBlank()) {
 
             ticket.setDescription(
                     request.description().trim()
@@ -176,7 +179,6 @@ public class TicketService {
         }
 
         if (request.priority() != null) {
-
             ticket.setPriority(request.priority());
         }
 
@@ -187,16 +189,8 @@ public class TicketService {
 
     // =========================================================
     // UPDATE STATUS
-    //
     // Support Agent -> assigned ticket
     // Admin         -> any ticket
-    //
-    // Support Agent workflow:
-    //
-    // OPEN -> IN_PROGRESS
-    // IN_PROGRESS -> RESOLVED
-    //
-    // CLOSED is handled by closeTicket().
     // =========================================================
 
     @Transactional
@@ -208,8 +202,8 @@ public class TicketService {
         Ticket ticket = getTicketEntity(id);
         User user = getUser(email);
 
-        if (user.getRole() != Role.SUPPORT_AGENT &&
-                user.getRole() != Role.ADMIN) {
+        if (user.getRole() != Role.SUPPORT_AGENT
+                && user.getRole() != Role.ADMIN) {
 
             throw new IllegalArgumentException(
                     "Only support agents and admins can update ticket status"
@@ -225,7 +219,6 @@ public class TicketService {
         }
 
         if (user.getRole() == Role.SUPPORT_AGENT) {
-
             validateSupportAgentStatusTransition(
                     ticket.getStatus(),
                     newStatus
@@ -241,36 +234,34 @@ public class TicketService {
 
     // =========================================================
     // SUPPORT AGENT STATUS WORKFLOW
+    // OPEN -> IN_PROGRESS -> RESOLVED
     // =========================================================
 
     private void validateSupportAgentStatusTransition(
             TicketStatus currentStatus,
             TicketStatus newStatus) {
 
-        if (currentStatus == TicketStatus.OPEN &&
-                newStatus == TicketStatus.IN_PROGRESS) {
-
+        if (currentStatus == TicketStatus.OPEN
+                && newStatus == TicketStatus.IN_PROGRESS) {
             return;
         }
 
-        if (currentStatus == TicketStatus.IN_PROGRESS &&
-                newStatus == TicketStatus.RESOLVED) {
-
+        if (currentStatus == TicketStatus.IN_PROGRESS
+                && newStatus == TicketStatus.RESOLVED) {
             return;
         }
 
         throw new IllegalArgumentException(
-                "Invalid status transition. " +
-                "Support agents must follow OPEN -> IN_PROGRESS -> RESOLVED"
+                "Invalid status transition. "
+                        + "Support agents must follow "
+                        + "OPEN -> IN_PROGRESS -> RESOLVED"
         );
     }
 
     // =========================================================
     // CLOSE TICKET
-    //
     // Support Agent -> assigned ticket
     // Admin         -> any ticket
-    //
     // Only RESOLVED tickets can be closed.
     // =========================================================
 
@@ -282,8 +273,8 @@ public class TicketService {
         Ticket ticket = getTicketEntity(id);
         User user = getUser(email);
 
-        if (user.getRole() != Role.SUPPORT_AGENT &&
-                user.getRole() != Role.ADMIN) {
+        if (user.getRole() != Role.SUPPORT_AGENT
+                && user.getRole() != Role.ADMIN) {
 
             throw new IllegalArgumentException(
                     "Only support agents and admins can close tickets"
@@ -293,7 +284,6 @@ public class TicketService {
         checkTicketAccess(ticket, user);
 
         if (ticket.getStatus() != TicketStatus.RESOLVED) {
-
             throw new IllegalArgumentException(
                     "Only resolved tickets can be closed"
             );
@@ -308,11 +298,8 @@ public class TicketService {
 
     // =========================================================
     // UPDATE PRIORITY
-    //
     // Employee -> own ticket
     // Admin    -> any ticket
-    //
-    // Support Agent cannot change priority.
     // =========================================================
 
     @Transactional
@@ -330,8 +317,8 @@ public class TicketService {
             );
         }
 
-        if (user.getRole() != Role.EMPLOYEE &&
-                user.getRole() != Role.ADMIN) {
+        if (user.getRole() != Role.EMPLOYEE
+                && user.getRole() != Role.ADMIN) {
 
             throw new IllegalArgumentException(
                     "Only employees and admins can change ticket priority"
@@ -349,10 +336,7 @@ public class TicketService {
 
     // =========================================================
     // ASSIGN TICKET
-    //
-    // ADMIN ONLY
-    //
-    // Service also validates the selected user.
+    // ADMIN ONLY (controller should enforce admin role)
     // =========================================================
 
     @Transactional
@@ -364,13 +348,10 @@ public class TicketService {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
-                        new RuntimeException(
-                                "User not found"
-                        )
+                        new RuntimeException("User not found")
                 );
 
         if (user.getRole() != Role.SUPPORT_AGENT) {
-
             throw new IllegalArgumentException(
                     "Ticket can only be assigned to a support agent"
             );
@@ -397,10 +378,7 @@ public class TicketService {
 
     // =========================================================
     // ADD COMMENT
-    //
-    // Employee      -> own ticket
-    // Support Agent -> assigned ticket
-    // Admin         -> any ticket
+    // Access is checked by checkViewAccess().
     // =========================================================
 
     @Transactional
@@ -428,10 +406,6 @@ public class TicketService {
 
     // =========================================================
     // GET COMMENTS
-    //
-    // Employee      -> own ticket
-    // Support Agent -> assigned ticket
-    // Admin         -> any ticket
     // =========================================================
 
     @Transactional(readOnly = true)
@@ -453,10 +427,9 @@ public class TicketService {
 
     // =========================================================
     // VIEW ACCESS
-    //
-    // Employee      -> own ticket
-    // Support Agent -> assigned ticket
-    // Admin         -> any ticket
+    // Employee      -> own tickets
+    // Support Agent -> created OR assigned tickets
+    // Admin         -> all tickets
     // =========================================================
 
     private void checkViewAccess(
@@ -483,11 +456,18 @@ public class TicketService {
 
         if (user.getRole() == Role.SUPPORT_AGENT) {
 
-            if (ticket.getAssignedTo() == null ||
-                    !ticket.getAssignedTo()
+            boolean createdByUser =
+                    ticket.getCreatedBy()
                             .getId()
-                            .equals(user.getId())) {
+                            .equals(user.getId());
 
+            boolean assignedToUser =
+                    ticket.getAssignedTo() != null
+                            && ticket.getAssignedTo()
+                                    .getId()
+                                    .equals(user.getId());
+
+            if (!createdByUser && !assignedToUser) {
                 throw new IllegalArgumentException(
                         "You are not allowed to view this ticket"
                 );
@@ -503,7 +483,6 @@ public class TicketService {
 
     // =========================================================
     // MODIFY ACCESS
-    //
     // Employee      -> own ticket
     // Support Agent -> assigned ticket
     // Admin         -> any ticket
@@ -533,8 +512,8 @@ public class TicketService {
 
         if (user.getRole() == Role.SUPPORT_AGENT) {
 
-            if (ticket.getAssignedTo() == null ||
-                    !ticket.getAssignedTo()
+            if (ticket.getAssignedTo() == null
+                    || !ticket.getAssignedTo()
                             .getId()
                             .equals(user.getId())) {
 
@@ -559,9 +538,7 @@ public class TicketService {
 
         return ticketRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
-                                "Ticket not found"
-                        )
+                        new RuntimeException("Ticket not found")
                 );
     }
 
@@ -569,9 +546,7 @@ public class TicketService {
 
         return userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new RuntimeException(
-                                "User not found"
-                        )
+                        new RuntimeException("User not found")
                 );
     }
 
@@ -579,8 +554,7 @@ public class TicketService {
     // TICKET RESPONSE
     // =========================================================
 
-    private TicketResponse toResponse(
-            Ticket ticket) {
+    private TicketResponse toResponse(Ticket ticket) {
 
         return new TicketResponse(
                 ticket.getId(),
@@ -588,18 +562,14 @@ public class TicketService {
                 ticket.getDescription(),
                 ticket.getStatus().name(),
                 ticket.getPriority().name(),
-
                 ticket.getCreatedBy().getId(),
                 ticket.getCreatedBy().getName(),
-
                 ticket.getAssignedTo() != null
                         ? ticket.getAssignedTo().getId()
                         : null,
-
                 ticket.getAssignedTo() != null
                         ? ticket.getAssignedTo().getName()
                         : null,
-
                 ticket.getCreatedAt(),
                 ticket.getUpdatedAt()
         );
@@ -623,3 +593,4 @@ public class TicketService {
         );
     }
 }
+
