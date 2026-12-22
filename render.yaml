@@ -24,17 +24,14 @@ services:
         sync: false
       - key: ADMIN_REGISTRATION_CODE
         sync: false
-
   # React Frontend
   - type: web
     name: itsm-frontend
     runtime: static
-    plan: free
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     autoDeploy: true
-
     envVars:
       - key: VITE_API_URL
         value: https://itsm-backend.onrender.com/api
