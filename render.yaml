@@ -1,0 +1,40 @@
+
+services:
+  # Spring Boot Backend
+  - type: web
+    name: itsm-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    autoDeploy: true
+
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: ADMIN_REGISTRATION_CODE
+        sync: false
+
+  # React Frontend
+  - type: web
+    name: itsm-frontend
+    runtime: static
+    plan: free
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+
+    envVars:
+      - key: VITE_API_URL
+        value: https://itsm-backend.onrender.com/api
