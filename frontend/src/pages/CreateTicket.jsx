@@ -1,3 +1,4 @@
+import { API_URL } from "../services/api";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -30,7 +31,7 @@ function CreateTicket() {
       const token = sessionStorage.getItem("token");
 
       const response = await fetch(
-        "http://localhost:8080/api/tickets",
+        `${API_URL}/tickets`,
         {
           method: "POST",
           headers: {

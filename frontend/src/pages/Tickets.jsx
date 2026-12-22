@@ -1,3 +1,4 @@
+import { API_URL } from "../services/api";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -21,7 +22,7 @@ function Tickets() {
         setError("");
 
         const response = await axios.get(
-          "http://localhost:8080/api/tickets",
+          `${API_URL}/tickets`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

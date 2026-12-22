@@ -1,3 +1,4 @@
+import { API_URL } from "../services/api";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -45,7 +46,7 @@ function Profile() {
       setError("");
 
       const response = await axios.get(
-        "http://localhost:8080/api/users/me",
+        `${API_URL}/users/me`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -221,7 +222,7 @@ function Profile() {
       setSaving(true);
 
       const response = await axios.post(
-        "http://localhost:8080/api/users/me/verification",
+        `${API_URL}/users/me/verification`,
         {
           name,
           email,
@@ -291,7 +292,7 @@ function Profile() {
       setVerifying(true);
 
       await axios.post(
-        "http://localhost:8080/api/users/me/verification/email",
+        `${API_URL}/users/me/verification/email`,
         {
           otp: otp.trim(),
         },
@@ -379,7 +380,7 @@ function Profile() {
       setChangingRole(true);
 
       const response = await axios.put(
-        "http://localhost:8080/api/users/me/role",
+        `${API_URL}/users/me/role`,
         {
           role: selectedRole,
           adminCode:

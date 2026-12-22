@@ -1,3 +1,4 @@
+import { API_URL } from "../services/api";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
@@ -97,7 +98,7 @@ function TicketDetails() {
   const loadTicket = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:8080/api/tickets/${id}`,
+        `${API_URL}/tickets/${id}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -146,7 +147,7 @@ function TicketDetails() {
   const loadComments = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:8080/api/tickets/${id}/comments`,
+        `${API_URL}/tickets/${id}/comments`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -175,7 +176,7 @@ function TicketDetails() {
 
     try {
       const response = await axios.get(
-        "http://localhost:8080/api/users/agents",
+        `${API_URL}/users/agents`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -312,7 +313,7 @@ function TicketDetails() {
       setActionMessage("");
 
       const response = await axios.put(
-        `http://localhost:8080/api/tickets/${id}`,
+        `${API_URL}/tickets/${id}`,
         {
           title: editForm.title.trim(),
           description: editForm.description.trim(),
@@ -395,7 +396,7 @@ function TicketDetails() {
       if (status !== originalStatus) {
 
         const response = await axios.put(
-          `http://localhost:8080/api/tickets/${id}/status?status=${status}`,
+          `${API_URL}/tickets/${id}/status?status=${status}`,
           {},
           {
             headers: {
@@ -419,7 +420,7 @@ function TicketDetails() {
       ) {
 
         const response = await axios.put(
-          `http://localhost:8080/api/tickets/${id}/priority?priority=${priority}`,
+          `${API_URL}/tickets/${id}/priority?priority=${priority}`,
           {},
           {
             headers: {
@@ -455,7 +456,7 @@ function TicketDetails() {
         }
 
         const response = await axios.put(
-          `http://localhost:8080/api/tickets/${id}/assign?userId=${assignedTo}`,
+          `${API_URL}/tickets/${id}/assign?userId=${assignedTo}`,
           {},
           {
             headers: {
@@ -521,7 +522,7 @@ function TicketDetails() {
       setActionMessage("");
 
       const response = await axios.put(
-        `http://localhost:8080/api/tickets/${id}/close`,
+        `${API_URL}/tickets/${id}/close`,
         {},
         {
           headers: {
@@ -574,7 +575,7 @@ function TicketDetails() {
       setActionMessage("");
 
       await axios.post(
-        `http://localhost:8080/api/tickets/${id}/comments`,
+        `${API_URL}/tickets/${id}/comments`,
         {
           comment: comment.trim(),
         },

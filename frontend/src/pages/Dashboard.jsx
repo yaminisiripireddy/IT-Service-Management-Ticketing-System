@@ -1,3 +1,4 @@
+import { API_URL } from "../services/api";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -27,13 +28,13 @@ function Dashboard() {
       const token = sessionStorage.getItem("token");
 
       const [statsResponse, ticketsResponse] = await Promise.all([
-        fetch("http://localhost:8080/api/dashboard/statistics", {
+        fetch(`${API_URL}/dashboard/statistics`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }),
 
-        fetch("http://localhost:8080/api/tickets", {
+        fetch(`${API_URL}/tickets`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

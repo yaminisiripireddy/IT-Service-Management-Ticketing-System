@@ -1,3 +1,4 @@
+import { API_URL } from "../services/api";
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 
@@ -21,7 +22,7 @@ function Users() {
       setError("");
 
       const response = await axios.get(
-        "http://localhost:8080/api/users",
+        `${API_URL}/users`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -46,7 +47,7 @@ function Users() {
       setError("");
 
       await axios.put(
-        `http://localhost:8080/api/users/${userId}/role?role=${role}`,
+        `${API_URL}/users/${userId}/role?role=${role}`,
         {},
         {
           headers: {

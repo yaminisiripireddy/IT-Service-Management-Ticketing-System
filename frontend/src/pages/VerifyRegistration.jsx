@@ -1,3 +1,4 @@
+import { API_URL } from "../services/api";
 import { useState } from "react";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -25,7 +26,7 @@ function VerifyRegistration() {
       setError("");
 
       const response = await axios.post(
-        "http://localhost:8080/api/auth/verify-registration",
+        `${API_URL}/auth/verify-registration`,
         {
           email,
           otp,
