@@ -34,4 +34,4 @@ services:
     autoDeploy: true
     envVars:
       - key: VITE_API_URL
-        value: https://itsm-backend.onrender.com/api
+        value: https://itsm-backend-05or.onrender.com
