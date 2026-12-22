@@ -27,7 +27,7 @@ import ResetPassword from "./pages/ResetPassword";
    ========================================================= */
 
 function ProtectedRoute({ children }) {
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
   if (!token) {
     return <Navigate to="/login" replace />;
@@ -48,8 +48,8 @@ function ProtectedRoute({ children }) {
    ========================================================= */
 
 function AdminRoute({ children }) {
-  const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
+  const token = sessionStorage.getItem("token");
+  const role = sessionStorage.getItem("role");
 
   if (!token) {
     return <Navigate to="/login" replace />;
@@ -77,7 +77,7 @@ function AppContent() {
   const location = useLocation();
 
   const token = Boolean(
-    localStorage.getItem("token")
+    sessionStorage.getItem("token")
   );
 
   const authPages = [

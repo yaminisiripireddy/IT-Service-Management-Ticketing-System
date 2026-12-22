@@ -207,11 +207,11 @@ function Register() {
       /*
        * Save login information returned by backend.
        */
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("userId", response.data.userId);
-      localStorage.setItem("name", response.data.name);
-      localStorage.setItem("email", response.data.email);
-      localStorage.setItem("role", response.data.role);
+      sessionStorage.setItem("token", response.data.token);
+      sessionStorage.setItem("userId", response.data.userId);
+      sessionStorage.setItem("name", response.data.name);
+      sessionStorage.setItem("email", response.data.email);
+      sessionStorage.setItem("role", response.data.role);
 
       /*
        * Registration is complete.
@@ -417,9 +417,6 @@ function Register() {
                   Employee
                 </option>
 
-                <option value="SUPPORT_AGENT">
-                  Support Agent
-                </option>
 
                 <option value="ADMIN">
                   Administrator

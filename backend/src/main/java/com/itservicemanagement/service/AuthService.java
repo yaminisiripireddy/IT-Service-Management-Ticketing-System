@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.Map;
-import java.util.Random;
+import java.security.SecureRandom;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -38,6 +38,11 @@ public class AuthService {
      * The User entity is NOT stored in PostgreSQL until OTP
      * verification succeeds.
      */
+    private static final int MAX_OTP_ATTEMPTS = 5;
+    private final SecureRandom secureRandom = new SecureRandom();
+    // Wrong attempts per OTP; a new OTP starts again from zero.
+    private final Map<String, Integer> otpAttempts = new ConcurrentHashMap<>();
+
     private final Map<String, PendingRegistration> pendingRegistrations =
             new ConcurrentHashMap<>();
 
@@ -90,6 +95,11 @@ public class AuthService {
             );
         }
 
+
+        if (requestedRole == Role.SUPPORT_AGENT) {
+            throw new IllegalArgumentException(
+                    "Register as Employee, then ask an admin for Support Agent access");
+        }
 
         // ========================================================
         // ADMIN REGISTRATION VALIDATION
@@ -483,7 +493,14 @@ public class AuthService {
             );
         }
 
+        if (otpAttempts.getOrDefault(savedOtp + expiry, 0) >= MAX_OTP_ATTEMPTS) {
+            throw new IllegalArgumentException(
+                    "Too many wrong attempts. Request a new OTP."
+            );
+        }
+
         if (!savedOtp.equals(enteredOtp)) {
+            otpAttempts.merge(savedOtp + expiry, 1, Integer::sum);
 
             throw new IllegalArgumentException(
                     "Invalid OTP"
@@ -500,7 +517,7 @@ public class AuthService {
 
         return String.format(
                 "%06d",
-                new Random().nextInt(1_000_000)
+                secureRandom.nextInt(1_000_000)
         );
     }
 

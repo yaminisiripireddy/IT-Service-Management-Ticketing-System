@@ -1,6 +1,8 @@
 
 package com.itservicemanagement.service;
 
+import com.itservicemanagement.exception.ResourceNotFoundException;
+
 import com.itservicemanagement.dto.ProfileRoleChangeRequest;
 import com.itservicemanagement.dto.UserResponse;
 import com.itservicemanagement.entity.User;
@@ -54,7 +56,7 @@ public class UserService {
     public UserResponse getUserById(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new ResourceNotFoundException("User not found"));
 
         return toResponse(user);
     }
@@ -66,7 +68,7 @@ public class UserService {
     public UserResponse updateRole(Long id, Role role) {
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new ResourceNotFoundException("User not found"));
 
         user.setRole(role);
 
@@ -87,6 +89,13 @@ public class UserService {
         Role requestedRole = request.role();
 
         // Validate the admin code only when requesting ADMIN.
+        // Support agent access can only be granted by an admin.
+        if (requestedRole == Role.SUPPORT_AGENT
+                && user.getRole() != Role.SUPPORT_AGENT) {
+            throw new IllegalArgumentException(
+                    "Ask an admin to grant the Support Agent role");
+        }
+
         if (requestedRole == Role.ADMIN) {
 
             String suppliedCode = request.adminCode();
@@ -137,7 +146,7 @@ public class UserService {
     private User getUserByEmail(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new ResourceNotFoundException("User not found"));
     }
 
     // =========================================================

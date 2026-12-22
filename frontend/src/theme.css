@@ -1,0 +1,57 @@
+/* Visual theme layered over index.css. Change the colours here. */
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --ink: #14213d;
+  --brand: #0f6b72;
+  --brand-dark: #0a4f55;
+  --signal: #f2a33a;
+  --surface: #f3f6f7;
+  --line: #dbe4e6;
+}
+
+body, button, input, select, textarea { font-family: "Figtree", system-ui, sans-serif; }
+body, .app-main { background: var(--surface); color: var(--ink); }
+
+/* Dark sidebar */
+.app-sidebar { background: var(--ink); border-right: 0; box-shadow: none; }
+.app-sidebar .brand-text, .app-sidebar .brand-subtitle,
+.app-sidebar .nav-section-title, .app-sidebar .sidebar-toggle { color: #c3ccdf; }
+.app-sidebar .sidebar-header, .app-sidebar .sidebar-footer { border-color: #293757; }
+.app-sidebar .sidebar-toggle { background: transparent; border-color: #293757; }
+.app-sidebar .nav-item { color: #c3ccdf; }
+.app-sidebar .nav-item:hover { background: #1f2e50; color: #fff; }
+.app-sidebar .nav-item.active { background: var(--brand); color: #fff; }
+.app-sidebar .nav-item.active .nav-icon { color: #fff; }
+.brand-icon, .auth-brand-icon { background: var(--signal); color: var(--ink); box-shadow: none; }
+
+/* Buttons and focus */
+.primary-button, .auth-submit-button { background: var(--brand); border-color: var(--brand); box-shadow: none; }
+.primary-button:hover, .auth-submit-button:hover { background: var(--brand-dark); box-shadow: none; }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+
+/* Cards and panels */
+.stat-card, .dashboard-panel, .tickets-card { border: 1px solid var(--line); border-radius: 12px; box-shadow: none; }
+.stat-card { border-top: 4px solid var(--brand); }
+.stat-card:nth-child(3) { border-top-color: var(--signal); }
+.stat-number { font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dashboard-eyebrow { display: none; }
+
+/* Status distribution */
+.status-bar { display: flex; gap: 2px; height: 12px; margin-bottom: 16px; border-radius: 6px; overflow: hidden; background: var(--line); }
+.status-bar span { flex-basis: 0; }
+.status-bar .open { background: #3b82c4; }
+.status-bar .progress { background: var(--signal); }
+.status-bar .resolved { background: #2f9e68; }
+.status-bar .closed { background: #7b879c; }
+
+/* Sign-in panel */
+.auth-brand-panel { background: var(--ink); }
+
+/* Ticket history */
+.history-card { padding: 20px; }
+.history-list { list-style: none; margin: 0; padding: 0; }
+.history-list li { display: grid; gap: 2px; padding: 0 0 16px 16px; border-left: 2px solid var(--brand); }
+.history-list time { font-size: 0.8rem; color: #5b677d; }
+.sla { font-weight: 600; }
+.sla.overdue { color: #b3261e; }

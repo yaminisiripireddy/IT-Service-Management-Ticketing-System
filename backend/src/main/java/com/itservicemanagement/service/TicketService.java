@@ -1,6 +1,13 @@
 
 package com.itservicemanagement.service;
 
+import com.itservicemanagement.entity.TicketHistory;
+import com.itservicemanagement.repository.TicketHistoryRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import com.itservicemanagement.exception.ResourceNotFoundException;
+
 import com.itservicemanagement.dto.CommentRequest;
 import com.itservicemanagement.dto.CommentResponse;
 import com.itservicemanagement.dto.TicketRequest;
@@ -26,6 +33,17 @@ public class TicketService {
     private final TicketRepository ticketRepository;
     private final TicketCommentRepository commentRepository;
     private final UserRepository userRepository;
+
+    @Autowired
+    private TicketHistoryRepository historyRepository;
+
+    // Saved in the same transaction as the change it describes.
+    private void record(Ticket ticket, String action) {
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication().getName();
+        historyRepository.save(new TicketHistory(
+                ticket.getId(), action, getUser(email).getName()));
+    }
 
     public TicketService(
             TicketRepository ticketRepository,
@@ -62,6 +80,8 @@ public class TicketService {
                 .build();
 
         Ticket savedTicket = ticketRepository.save(ticket);
+
+        record(savedTicket, "Created the ticket");
 
         return toResponse(savedTicket);
     }
@@ -182,6 +202,8 @@ public class TicketService {
             ticket.setPriority(request.priority());
         }
 
+        record(ticket, "Edited the ticket details");
+
         return toResponse(
                 ticketRepository.save(ticket)
         );
@@ -225,6 +247,7 @@ public class TicketService {
             );
         }
 
+        record(ticket, "Changed status from " + ticket.getStatus() + " to " + newStatus);
         ticket.setStatus(newStatus);
 
         return toResponse(
@@ -289,6 +312,7 @@ public class TicketService {
             );
         }
 
+        record(ticket, "Closed the ticket");
         ticket.setStatus(TicketStatus.CLOSED);
 
         return toResponse(
@@ -327,6 +351,7 @@ public class TicketService {
 
         checkTicketAccess(ticket, user);
 
+        record(ticket, "Changed priority from " + ticket.getPriority() + " to " + priority);
         ticket.setPriority(priority);
 
         return toResponse(
@@ -348,7 +373,7 @@ public class TicketService {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found")
+                        new ResourceNotFoundException("User not found")
                 );
 
         if (user.getRole() != Role.SUPPORT_AGENT) {
@@ -357,6 +382,7 @@ public class TicketService {
             );
         }
 
+        record(ticket, "Assigned the ticket to " + user.getName());
         ticket.setAssignedTo(user);
 
         return toResponse(
@@ -373,6 +399,7 @@ public class TicketService {
 
         Ticket ticket = getTicketEntity(id);
 
+        commentRepository.deleteByTicketId(id);
         ticketRepository.delete(ticket);
     }
 
@@ -538,7 +565,7 @@ public class TicketService {
 
         return ticketRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Ticket not found")
+                        new ResourceNotFoundException("Ticket not found")
                 );
     }
 
@@ -546,7 +573,7 @@ public class TicketService {
 
         return userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found")
+                        new ResourceNotFoundException("User not found")
                 );
     }
 

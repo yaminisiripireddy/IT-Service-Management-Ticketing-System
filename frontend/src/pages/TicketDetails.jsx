@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
+import TicketHistory from "../components/TicketHistory";
 
 function TicketDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
-  const currentUserId = Number(localStorage.getItem("userId"));
+  const token = sessionStorage.getItem("token");
+  const role = sessionStorage.getItem("role");
+  const currentUserId = Number(sessionStorage.getItem("userId"));
 
   const [ticket, setTicket] = useState(null);
   const [comments, setComments] = useState([]);
@@ -1021,6 +1022,8 @@ function TicketDetails() {
             </form>
 
           </section>
+
+          <TicketHistory ticket={ticket} />
 
         </div>
 

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 function Profile() {
   const navigate = useNavigate();
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
   const [otpTimeLeft, setOtpTimeLeft] = useState(300);
   const [resendingOtp, setResendingOtp] = useState(false);
   const [profile, setProfile] = useState(null);
@@ -64,15 +64,15 @@ function Profile() {
         role: data.role || "EMPLOYEE",
       });
 
-      localStorage.setItem("name", data.name || "");
-      localStorage.setItem("email", data.email || "");
-      localStorage.setItem("role", data.role || "EMPLOYEE");
-      localStorage.setItem("userId", String(data.id));
+      sessionStorage.setItem("name", data.name || "");
+      sessionStorage.setItem("email", data.email || "");
+      sessionStorage.setItem("role", data.role || "EMPLOYEE");
+      sessionStorage.setItem("userId", String(data.id));
     } catch (err) {
       console.error(err);
 
       if (err.response?.status === 401) {
-        localStorage.clear();
+        sessionStorage.clear();
         navigate("/login");
         return;
       }
@@ -302,7 +302,7 @@ function Profile() {
         }
       );
 
-      localStorage.clear();
+      sessionStorage.clear();
 
       setShowEmailOtp(false);
       setOtp("");
@@ -403,7 +403,7 @@ function Profile() {
         role: updatedProfile.role,
       }));
 
-      localStorage.setItem(
+      sessionStorage.setItem(
         "role",
         updatedProfile.role
       );
@@ -421,7 +421,7 @@ function Profile() {
 
       // Logout and login again so the new role is loaded
       setTimeout(() => {
-        localStorage.clear();
+        sessionStorage.clear();
         navigate("/login");
       }, 1800);
     } catch (err) {
@@ -1187,9 +1187,9 @@ function Profile() {
                   Employee
                 </option>
 
-                <option value="SUPPORT_AGENT">
-                  Support Agent
-                </option>
+                {profile?.role === "SUPPORT_AGENT" && (
+                  <option value="SUPPORT_AGENT">Support Agent</option>
+                )}
 
                 <option value="ADMIN">
                   Administrator

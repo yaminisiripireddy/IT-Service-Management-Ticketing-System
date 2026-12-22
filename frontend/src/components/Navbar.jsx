@@ -7,14 +7,14 @@ function Navbar() {
 
   const navigate = useNavigate();
 
-  const userRole = localStorage.getItem("role");
+  const userRole = sessionStorage.getItem("role");
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("userId");
-    localStorage.removeItem("name");
-    localStorage.removeItem("email");
-    localStorage.removeItem("role");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("userId");
+    sessionStorage.removeItem("name");
+    sessionStorage.removeItem("email");
+    sessionStorage.removeItem("role");
 
     navigate("/login");
   };

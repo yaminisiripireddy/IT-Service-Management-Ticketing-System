@@ -16,7 +16,7 @@ function Dashboard() {
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const name = localStorage.getItem("name") || "User";
+  const name = sessionStorage.getItem("name") || "User";
 
   useEffect(() => {
     loadDashboard();
@@ -24,7 +24,7 @@ function Dashboard() {
 
   const loadDashboard = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const [statsResponse, ticketsResponse] = await Promise.all([
         fetch("http://localhost:8080/api/dashboard/statistics", {
@@ -381,6 +381,17 @@ function Dashboard() {
                   Current ticket distribution
                 </p>
               </div>
+            </div>
+
+            <div className="status-bar" aria-hidden="true">
+              {[
+                ["open", stats.openTickets],
+                ["progress", stats.inProgressTickets],
+                ["resolved", stats.resolvedTickets],
+                ["closed", stats.closedTickets],
+              ].map(([key, count]) => (
+                <span key={key} className={key} style={{ flexGrow: count }} />
+              ))}
             </div>
 
             <div className="status-overview">

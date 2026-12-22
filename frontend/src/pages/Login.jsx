@@ -30,11 +30,11 @@ function Login() {
       const response = await api.post("/auth/login", formData);
       const data = response.data;
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("userId", data.userId);
-      localStorage.setItem("name", data.name);
-      localStorage.setItem("email", data.email);
-      localStorage.setItem("role", data.role);
+      sessionStorage.setItem("token", data.token);
+      sessionStorage.setItem("userId", data.userId);
+      sessionStorage.setItem("name", data.name);
+      sessionStorage.setItem("email", data.email);
+      sessionStorage.setItem("role", data.role);
 
       navigate("/dashboard");
       window.location.reload();
